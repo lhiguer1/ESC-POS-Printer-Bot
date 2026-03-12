@@ -107,8 +107,17 @@ class Print(interactions.Extension):
 
             from escpos.printer import Win32Raw
 
+            printer = Win32Raw(printer_name, profile=printer_profile)
+            max_width = int(printer.profile.profile_data["media"]["width"]["pixels"])
+
             with Image.open(BytesIO(image_bytes)) as pil_image:
-                printer = Win32Raw(printer_name, profile=printer_profile)
+                if pil_image.width > max_width:
+                    new_height = max(1, (pil_image.height * max_width) // pil_image.width)
+                    if hasattr(Image, "Resampling"):
+                        pil_image = pil_image.resize((max_width, new_height), Image.Resampling.LANCZOS)
+                    else:
+                        pil_image = pil_image.resize((max_width, new_height), Image.LANCZOS)
+
                 printer.image(pil_image)
                 printer.cut()
                 printer.close()
