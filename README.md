@@ -24,7 +24,7 @@ A Discord bot that sends text, files, and images to a Windows ESC/POS printer.
 pip install -r requirements.txt
 ```
 
-1. Create `.env` from `.env.example` and set:
+3. Create `.env` from `.env.example` and set:
 
 ```env
 TOKEN="your-discord-bot-token"
@@ -32,7 +32,7 @@ PRINTER_NAME="your-windows-printer-name"
 PRINTER_PROFILE="TM-T88V"
 ```
 
-1. (Optional) Set slash-command scope in `config.py`:
+4. (Optional) Set slash-command scope in `config.py`:
 
 - `DEV_GUILD = MISSING` for global commands.
 - `DEV_GUILD = 123456789012345678` for one test guild.
@@ -52,11 +52,40 @@ python main.py
 
 All command responses are ephemeral.
 
+## Helper Scripts
+
+- List commands:
+- `python scripts/list_slash_commands.py --scope global`
+- `python scripts/list_slash_commands.py --scope guild --guild-id <GUILD_ID>`
+- `python scripts/list_slash_commands.py --scope both --guild-id <GUILD_ID> --json`
+- Sync commands:
+- `python scripts/sync_slash_commands.py --scope global --dry-run`
+- `python scripts/sync_slash_commands.py --scope guild --guild-id <GUILD_ID> --yes`
+- `python scripts/clear_slash_commands.py --scope global --yes`
+- `python scripts/clear_slash_commands.py --scope guild --guild-id <GUILD_ID> --yes`
+- `python scripts/clear_slash_commands.py --scope both --guild-id <GUILD_ID> --dry-run`
+- `python scripts/clear_slash_commands.py --scope guild --guild-id <GUILD_ID> --name print --name status`
+- `python scripts/clear_slash_commands.py --scope global --id <COMMAND_ID>`
+- Printer diagnostics:
+- `python scripts/printer_diagnostics.py`
+- Test receipt:
+- `python scripts/send_test_receipt.py`
+- `python scripts/send_test_receipt.py --image .\\franky.jpg`
+- Environment check:
+- `python scripts/env_check.py`
+- `python scripts/env_check.py --check-token`
+
 ## Project Structure
 
 - `main.py` bootstraps the bot and dynamically loads extensions in `extensions/`.
 - `extensions/print.py` contains print commands.
 - `extensions/status.py` contains printer status command.
+- `scripts/list_slash_commands.py` lists registered commands.
+- `scripts/sync_slash_commands.py` re-syncs existing command registrations.
+- `scripts/clear_slash_commands.py` clears all or selected slash commands via Discord API.
+- `scripts/printer_diagnostics.py` validates local printer setup and status.
+- `scripts/send_test_receipt.py` sends a test receipt to the configured printer.
+- `scripts/env_check.py` validates environment configuration and imports.
 - Files in `extensions/` starting with `_` are not loaded.
 
 ## Notes
