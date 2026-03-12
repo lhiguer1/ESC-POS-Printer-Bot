@@ -17,7 +17,7 @@ logger = logutil.init_logger(os.path.basename(__file__))
 class Print(interactions.Extension):
     @interactions.slash_command(
         name="print",
-        description="A base command, to expand on",
+        description="Print messages, files, or images.",
         scopes=[DEV_GUILD] if DEV_GUILD else None,
     )
     async def print(self, ctx: interactions.SlashContext): ...
