@@ -1,5 +1,6 @@
 import os
 
+import aiohttp
 import interactions
 
 from config import DEV_GUILD
@@ -45,3 +46,36 @@ class Print(interactions.Extension):
             return
 
         await ctx.send("Message sent to printer.", ephemeral=True)
+
+    @print.subcommand(sub_cmd_name="file", sub_cmd_description="File to print.")
+    @interactions.slash_option(
+        name="file",
+        description="File to print",
+        opt_type=interactions.OptionType.ATTACHMENT,
+        required=True,
+    )
+    async def sub_command_file(self, ctx: interactions.SlashContext, file: interactions.Attachment):
+        printer_name = os.getenv("PRINTER_NAME")
+        if not printer_name:
+            await ctx.send("PRINTER_NAME is not configured.", ephemeral=True)
+            return
+
+        try:
+            timeout = aiohttp.ClientTimeout(total=15)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.get(file.url) as response:
+                    response.raise_for_status()
+                    file_text = await response.text(encoding="utf-8", errors="replace")
+
+            from escpos.printer import Win32Raw
+
+            printer = Win32Raw(printer_name)
+            printer.text(f"{file_text}\n")
+            printer.cut()
+            printer.close()
+        except Exception:
+            logger.exception("Failed to print file")
+            await ctx.send("Failed to print file.", ephemeral=True)
+            return
+
+        await ctx.send("File sent to printer.", ephemeral=True)
