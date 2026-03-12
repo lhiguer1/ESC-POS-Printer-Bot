@@ -1,7 +1,9 @@
 import os
+from io import BytesIO
 
 import aiohttp
 import interactions
+from PIL import Image
 
 from config import DEV_GUILD
 
@@ -79,3 +81,37 @@ class Print(interactions.Extension):
             return
 
         await ctx.send("File sent to printer.", ephemeral=True)
+
+    @print.subcommand(sub_cmd_name="image", sub_cmd_description="Image to print.")
+    @interactions.slash_option(
+        name="image",
+        description="Image to print",
+        opt_type=interactions.OptionType.ATTACHMENT,
+        required=True,
+    )
+    async def sub_command_image(self, ctx: interactions.SlashContext, image: interactions.Attachment):
+        printer_name = os.getenv("PRINTER_NAME")
+        if not printer_name:
+            await ctx.send("PRINTER_NAME is not configured.", ephemeral=True)
+            return
+
+        try:
+            timeout = aiohttp.ClientTimeout(total=15)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.get(image.url) as response:
+                    response.raise_for_status()
+                    image_bytes = await response.read()
+
+            from escpos.printer import Win32Raw
+
+            with Image.open(BytesIO(image_bytes)) as pil_image:
+                printer = Win32Raw(printer_name)
+                printer.image(pil_image)
+                printer.cut()
+                printer.close()
+        except Exception:
+            logger.exception("Failed to print image")
+            await ctx.send("Failed to print image.", ephemeral=True)
+            return
+
+        await ctx.send("Image sent to printer.", ephemeral=True)
