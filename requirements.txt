@@ -1,2 +1,3 @@
 discord-py-interactions==5.16.0
 python-dotenv==1.2.2
+python-escpos==3.1
