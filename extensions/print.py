@@ -31,6 +31,7 @@ class Print(interactions.Extension):
     )
     async def sub_command_message(self, ctx: interactions.SlashContext, message: str):
         printer_name = os.getenv("PRINTER_NAME")
+        printer_profile = os.getenv("PRINTER_PROFILE")
         if not printer_name:
             await ctx.send("PRINTER_NAME is not configured.", ephemeral=True)
             return
@@ -38,7 +39,7 @@ class Print(interactions.Extension):
         try:
             from escpos.printer import Win32Raw
 
-            printer = Win32Raw(printer_name)
+            printer = Win32Raw(printer_name, profile=printer_profile)
             printer.text(f"{message}\n")
             printer.cut()
             printer.close()
@@ -58,6 +59,7 @@ class Print(interactions.Extension):
     )
     async def sub_command_file(self, ctx: interactions.SlashContext, file: interactions.Attachment):
         printer_name = os.getenv("PRINTER_NAME")
+        printer_profile = os.getenv("PRINTER_PROFILE")
         if not printer_name:
             await ctx.send("PRINTER_NAME is not configured.", ephemeral=True)
             return
@@ -71,7 +73,7 @@ class Print(interactions.Extension):
 
             from escpos.printer import Win32Raw
 
-            printer = Win32Raw(printer_name)
+            printer = Win32Raw(printer_name, profile=printer_profile)
             printer.text(f"{file_text}\n")
             printer.cut()
             printer.close()
@@ -91,6 +93,7 @@ class Print(interactions.Extension):
     )
     async def sub_command_image(self, ctx: interactions.SlashContext, image: interactions.Attachment):
         printer_name = os.getenv("PRINTER_NAME")
+        printer_profile = os.getenv("PRINTER_PROFILE")
         if not printer_name:
             await ctx.send("PRINTER_NAME is not configured.", ephemeral=True)
             return
@@ -105,7 +108,7 @@ class Print(interactions.Extension):
             from escpos.printer import Win32Raw
 
             with Image.open(BytesIO(image_bytes)) as pil_image:
-                printer = Win32Raw(printer_name)
+                printer = Win32Raw(printer_name, profile=printer_profile)
                 printer.image(pil_image)
                 printer.cut()
                 printer.close()
